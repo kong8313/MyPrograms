@@ -1,0 +1,3 @@
+The invoicing app uses "Microsoft.ACE.OLEDB.12.0" provider to get data from big files with rules wihtout opening it by Excel.
+To support this feature a special access database engine (AccessDatabaseEngine) must be installed.
+Install x86 version if the server contains x86 Office and x64 version in Office is x64. Don't need to install both of these installations.
