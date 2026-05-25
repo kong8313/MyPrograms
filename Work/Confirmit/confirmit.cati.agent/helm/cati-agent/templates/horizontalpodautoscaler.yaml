@@ -1,0 +1,21 @@
+{{- if and .Values.autoscaling.enabled (not (and .Values.global.kedav2.enabled .Values.kedav2.enabled .Values.kedav2.scaledObjectSpec.triggers)) -}}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ template "cati-agent.fullname" . }}
+  labels: {{ include "cati-agent.labels" . | nindent 4 }}  
+{{- if .Values.annotations }}
+  annotations: {{ toYaml .Values.annotations | nindent 4 }}
+{{- end }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ template "cati-agent.fullname" . }}
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  metrics: {{ .Values.autoscaling.metrics | toYaml | nindent 2 }}
+{{- if .Values.autoscaling.behavior }}
+  behavior: {{ .Values.autoscaling.behavior | toYaml | nindent 4 }}
+{{- end }}
+{{- end }}

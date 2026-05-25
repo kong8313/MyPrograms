@@ -1,0 +1,225 @@
+{{- $profilerConfig := deepCopy .Values.global.profiling.config -}}
+{{- $profilerConfig := deepCopy .Values.global.profiling.dotnet | mergeOverwrite $profilerConfig -}}
+{{- $profilerConfig := deepCopy .Values.profiling.config | mergeOverwrite $profilerConfig -}}
+{{- $otelConfig := deepCopy .Values.global.opentelemetry.config -}}
+{{- $otelConfig := deepCopy .Values.opentelemetry.config | mergeOverwrite $otelConfig -}}
+{{- $otelEnabled := or .Values.global.metrics.enabled .Values.global.trace.enabled -}}
+{{- $podAnnotations := deepCopy (default .Values.global.podAnnotations.linux .Values.podAnnotationsOverride) -}}
+{{- if .Values.config -}}
+{{- $podAnnotations := deepCopy (dict "checksum/config" (include (print $.Template.BasePath "/configmap.yaml") . | sha256sum)) | mergeOverwrite $podAnnotations -}}
+{{- end -}}
+{{- if .Values.secrets -}}
+{{- $podAnnotations := deepCopy (dict "checksum/secret" (include (print $.Template.BasePath "/secrets.yaml") . | sha256sum)) | mergeOverwrite $podAnnotations -}}
+{{- end -}}
+{{- $nodeSelector := deepCopy .Values.nodeSelector -}}
+{{- $affinity := deepCopy .Values.affinity -}}
+{{- $tolerations := deepCopy .Values.tolerations -}}
+{{- if and .Values.global.arm.enabled .Values.arm.enabled -}}
+{{- $nodeSelector := deepCopy .Values.global.arm.nodeSelector | mergeOverwrite $nodeSelector -}}
+{{- $affinity := deepCopy .Values.global.arm.affinity | mergeOverwrite $affinity -}}
+{{- $tolerations = concat .Values.tolerations .Values.global.arm.tolerations -}}
+{{- end -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ template "catisupervisor-api.fullname" . }}
+  labels: {{ include "catisupervisor-api.labels" . | nindent 4 }}
+{{- if .Values.annotations }}
+  annotations: {{ toYaml .Values.annotations | nindent 4 }}
+{{- end }}
+spec:
+{{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+{{- end }}
+  selector:
+    matchLabels: {{- include "catisupervisor-api.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+{{- if $podAnnotations }}
+      annotations: {{ toYaml $podAnnotations | nindent 8 }}
+{{- end }}
+      labels: {{ include "catisupervisor-api.labels" . | nindent 8 }}
+{{- if and .Values.global.aso.enabled .Values.aso.enabled }}
+        azure.workload.identity/use: "true"
+{{- end }}
+    spec:
+      volumes:
+      - name: secrets
+        projected:
+          sources:
+          - secret:
+              name: horizons-secrets
+{{- if .Values.secrets }}
+          - secret:
+              name: {{ template "catisupervisor-api.fullname" . }}
+{{- end }}
+{{- range .Values.extraSecretRefs }}
+          - secret:
+              name: {{ . }}
+{{- end }}
+      - name: tmp-volume
+        emptyDir: {}
+{{- if and .Values.global.profiling.enabled .Values.profiling.enabled }}
+      - name: pyroscope-logs
+        emptyDir: {}
+{{- end }}
+{{- if .Values.localVolumes.confirmData }}
+      - name: confirm-data
+        emptyDir: {}
+{{- end }}
+{{- if .Values.sharedVolumes.sharedData }}
+      - name: shared-data
+        persistentVolumeClaim:
+          claimName: shared-data
+{{- end }}
+{{- if .Values.sharedVolumes.ftp }}
+      - name: ftp
+        persistentVolumeClaim:
+          claimName: ftp
+{{- end }}
+{{- if .Values.sharedVolumes.surveyMedia }}
+      - name: survey-audio-upload
+        persistentVolumeClaim:
+          claimName: survey-audio-upload
+      - name: survey-image-upload
+        persistentVolumeClaim:
+          claimName: survey-image-upload
+      - name: survey-video-upload
+        persistentVolumeClaim:
+          claimName: survey-video-upload          
+{{- end }}
+{{- if .Values.sharedVolumes.surveyDeploy }}
+      - name: survey-deploy
+        persistentVolumeClaim:
+          claimName: shared-surveys
+{{- end }}
+      imagePullSecrets:
+      - name: horizons-imagepullsecret
+      serviceAccountName: {{ include "catisupervisor-api.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      enableServiceLinks: {{ .Values.enableServiceLinks }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext: {{- toYaml .Values.appSecurityContext | nindent 12 }}
+          image: "{{ .Values.global.registry }}/{{ .Values.appImage.repository }}:{{ default .Chart.AppVersion .Values.appImage.tagOverride }}"
+          imagePullPolicy: {{ .Values.appImage.pullPolicy }}
+          ports:
+            - name: http-app
+              containerPort: 5000
+              protocol: TCP
+          envFrom:
+          - configMapRef:
+              name: horizons-config
+{{- if .Values.config }}
+          - configMapRef:
+              name: {{ template "catisupervisor-api.fullname" . }}
+{{- end }}
+{{- range .Values.extraConfigMapRefs }}
+          - configMapRef:
+              name: {{ . }}
+{{- end }}
+{{- if and .Values.global.aso.enabled .Values.aso.enabled }}
+{{- range .Values.aso.configMapRefs }}
+          - configMapRef:
+              name: {{ . }}
+{{- end }}
+{{- end }}
+          env:
+          - name: ASPNETCORE_TEMP
+            value: "/tmp"
+          - name: TMPDIR
+            value: "/tmp"
+          - name: ASPNETCORE_URLS 
+            value: "http://+:5000"
+          - name: Serilog__MinimumLevel__Default
+            value: {{ quote .Values.logLevel }}
+{{- if and .Values.global.aso.enabled .Values.aso.enabled }}
+          - name: AZURE_CLIENT_ID
+            valueFrom:
+              configMapKeyRef:
+                name: {{ template "catisupervisor-api.fullname" . }}-identity-config
+                key: clientId
+{{- end }}
+{{- if .Values.ingress.enabled }}
+          - name: Confirmit__Urls__Https
+            value: "true"
+{{- end }}
+{{- if $otelEnabled }}
+          - name: Confirmit__Trace__Instrumentation__RabbitMQ__Enabled
+            value: {{ quote .Values.trace.config.rabbitmqTraceEnabled }}
+{{- range $name, $value := $otelConfig }}
+          - name: {{ $name }}
+            value: {{ quote $value }}
+{{- end }}
+{{- end }}
+{{- if and .Values.global.profiling.enabled .Values.profiling.enabled }}
+          - name: PYROSCOPE_APPLICATION_NAME
+            value: {{ template "catisupervisor-api.fullname" . }}
+{{- range $name, $value := $profilerConfig }}
+          - name: {{ $name }}
+            value: {{ quote $value }}
+{{- end }}
+{{- end }}
+{{- with .Values.env }}
+{{ toYaml . | indent 10 }}
+{{- end }}
+          volumeMounts:
+          - name: secrets
+            mountPath: /etc/confirmit/secrets
+          - name: tmp-volume
+            mountPath: /tmp
+{{- if and .Values.global.profiling.enabled .Values.profiling.enabled }}
+          - name: pyroscope-logs
+            mountPath: /var/log/pyroscope/
+{{- end }}
+{{- if .Values.localVolumes.confirmData }}
+          - name: confirm-data
+            mountPath: /confirmit_data
+{{- end }}
+{{- if .Values.sharedVolumes.sharedData }}
+          - name: shared-data
+            mountPath: /shared_data
+{{- end }}
+{{- if .Values.sharedVolumes.ftp }}
+          - name: ftp
+            mountPath: /ftp
+{{- end }}
+{{- if .Values.sharedVolumes.surveyMedia }}
+          - name: survey-audio-upload
+            mountPath: /surveyaudioupload
+          - name: survey-image-upload
+            mountPath: /surveyimageupload
+          - name: survey-video-upload
+            mountPath: /surveyvideoupload            
+{{- end }}
+{{- if .Values.sharedVolumes.surveyDeploy }}
+          - name: survey-deploy
+            mountPath: /surveys
+{{- end }}
+{{- with .Values.probes }}
+{{ toYaml . | indent 10 }}
+{{- end }}
+          resources: {{ toYaml .Values.appResources | nindent 12 }}
+{{- with $nodeSelector }}
+      nodeSelector:
+{{ toYaml . | indent 8 }}
+{{- end }}
+{{- with $affinity }}
+      affinity:
+{{ toYaml . | indent 8 }}
+{{- end }}
+{{- with $tolerations }}
+      tolerations:
+{{ toYaml . | indent 8 }}
+{{- end }}
+{{- if or .Values.global.topologySpreadConstraints .Values.topologySpreadConstraints }}
+      topologySpreadConstraints:
+{{- range default .Values.global.topologySpreadConstraints .Values.topologySpreadConstraints }}
+      - topologyKey: {{ .topologyKey }}
+        labelSelector:
+          matchLabels: {{- include "catisupervisor-api.selectorLabels" $ | nindent 12 }}
+        maxSkew: {{ .maxSkew }}
+        whenUnsatisfiable: {{ .whenUnsatisfiable }}
+{{- end }}
+{{- end }}

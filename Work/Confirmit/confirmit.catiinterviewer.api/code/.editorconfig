@@ -1,0 +1,16 @@
+# Remove the line below if you want to inherit .editorconfig settings from higher directories
+root = true
+
+# C# files
+[*.cs]
+charset = utf-8
+
+insert_final_newline = false
+indent_style = space
+indent_size = 4
+
+[*.{sql,tsql,ddl}]
+charset = utf-8
+end_of_line = crlf
+trim_trailing_whitespace = true
+insert_final_newline = true

@@ -1,0 +1,28 @@
+{{- if and .Values.global.aso.enabled .Values.aso.enabled }}
+{{- with .Values.aso.roleAssignments }}
+{{- range . }}
+---
+apiVersion: authorization.azure.com/v1api20220401
+kind: RoleAssignment
+metadata:
+  name: {{ printf "%s-%s-%s" (include "catisupervisor-api.fullname" $) (.name | replace "." "-" | lower) $.Values.global.aso.config.clusterName | trunc 63 | trimSuffix "-" }}
+  labels: {{ include "catisupervisor-api.labels" $ | nindent 4 }}
+  annotations: {{ toYaml $.Values.global.aso.annotations | nindent 4 }}
+spec:
+  {{- if .scope}}
+  {{- if .scope.storageAccount }}
+  owner:
+    armId: /subscriptions/{{ $.Values.global.aso.config.subscriptionId }}/resourceGroups/{{ $.Values.global.aso.config.clusterName }}-aso/providers/Microsoft.Storage/storageAccounts/{{ include "catisupervisor-api.storageaccountAzureName" (dict "context" $ "prefix" .scope.storageAccount) }}
+  {{- end }}
+  {{- else }}
+  owner: {{ tpl (toYaml .owner) $ | nindent 4 }}
+  {{- end }}
+  roleDefinitionReference:
+    wellKnownName: {{ .role }}
+  principalIdFromConfig:
+    name: {{ template "catisupervisor-api.fullname" $ }}-identity-config
+    key: principalId
+  principalType: ServicePrincipal
+{{- end }}
+{{- end }}
+{{- end }}

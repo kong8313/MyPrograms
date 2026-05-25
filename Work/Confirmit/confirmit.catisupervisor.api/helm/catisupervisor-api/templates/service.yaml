@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ template "catisupervisor-api.fullname" . }}
+  labels: {{ include "catisupervisor-api.labels" . | nindent 4 }}
+{{- if .Values.annotations }}
+  annotations: {{ toYaml .Values.annotations | nindent 4 }}
+{{- end }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http-app
+      protocol: TCP
+      appProtocol: http
+      name: http-app
+  selector: {{- include "catisupervisor-api.serviceSelectorLabels" . | nindent 4 }}

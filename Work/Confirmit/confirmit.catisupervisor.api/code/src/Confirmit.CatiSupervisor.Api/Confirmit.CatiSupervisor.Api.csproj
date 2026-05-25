@@ -1,0 +1,99 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>$(NuGetVersion)</Version>
+    <AssemblyVersion>$(AssemblySemVer)</AssemblyVersion>
+    <FileVersion>$(AssemblySemVer)</FileVersion>
+    <Description>Description of Confirmit.CatiSupervisor.Api service</Description>
+    <PackageReleaseNotes>Initial version</PackageReleaseNotes>
+    <Copyright>Confirmit</Copyright>
+    <!-- https://blog.markvincze.com/troubleshooting-high-memory-usage-with-asp-net-core-on-kubernetes/ -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <NoWarn>1701;1702;1705;1591</NoWarn>
+    <AspNetCoreHostingModel>OutOfProcess</AspNetCoreHostingModel>
+    <LangVersion>latest</LangVersion>
+    <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
+    <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <DocumentationFile>bin\Release\net10.0\Confirmit.CatiSupervisor.Api.xml</DocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DocumentationFile>bin\Debug\net10.0\Confirmit.CatiSupervisor.Api.xml</DocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Confirmit.NetCore.Api" Version="12.9.3" />
+    <PackageReference Include="Confirmit.NetCore.Identity.Api" Version="16.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.7" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.15.3" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.15.3" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.15.2" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.15.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Process" Version="1.15.1-beta.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.15.1" />
+    <PackageReference Include="Pyroscope" Version="0.14.5" />
+    <PackageReference Include="Pyroscope.OpenTelemetry" Version="0.4.0" />
+  </ItemGroup>
+    
+  <ItemGroup>
+    <PackageReference Include="Confirmit.Hub.Sdk" Version="1.5.0" />
+    <PackageReference Include="Confirmit.NetCore.TaskSystem.Sdk" Version="6.2.93" />
+    <PackageReference Include="Confirmit.NetCore.Accounts.Sdk" Version="7.1.0" />
+    <PackageReference Include="Confirmit.NetCore.Cati.Framework" Version="10.3.0" />
+    <PackageReference Include="Confirmit.NetCore.ProjectAuthorization" Version="6.0.76" />    
+    <PackageReference Include="Confirmit.NetCore.SurveyDesign.Sdk" Version="13.0.0" />
+    <PackageReference Include="Confirmit.Notification.Sdk" Version="4.1.3" />
+    <PackageReference Include="Confirmit.SurveyDesign.Model.Extensions" Version="21.2.1" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
+    <PackageReference Include="Ionic.Zlib.Core" Version="1.0.0" />
+    <PackageReference Include="Confirmit.Security.Crypto.Web.NetStandard" Version="1.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.8">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="System.Runtime.Serialization.Formatters" Version="10.0.8" />
+    <PackageReference Include="System.ServiceModel.Duplex" Version="6.0.0" />
+    <PackageReference Include="System.ServiceModel.Http" Version="10.0.652802" />
+    <PackageReference Include="System.ServiceModel.NetTcp" Version="10.0.652802" />
+    <PackageReference Include="System.ServiceModel.Security" Version="6.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <_ContentIncludedByDefault Remove="Connected Services\ManagementMultimodeInstance\ConnectedService.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Resources\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\SurveyOverviewReportTemplate.xlsx" />
+    <EmbeddedResource Include="Resources\SurveyOverviewReportTemplate.xlsx" />
+    <None Remove="Resources\InterviewerProductivityReportTemplate.xlsx" />
+    <EmbeddedResource Include="Resources\InterviewerProductivityReportTemplate.xlsx" />
+    <None Remove="Resources\SurveyProductivityReportTemplate.xlsx" />
+    <EmbeddedResource Include="Resources\SurveyProductivityReportTemplate.xlsx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- Get app offline during the build - prevents dll files lock by IIS
+  https://developercommunity.visualstudio.com/content/problem/546858/bin-files-locked-by-iis-worker-process-1.html -->
+  <Target Name="PreBuild" BeforeTargets="PreBuildEvent">
+    <Touch Files="App_Offline.htm" AlwaysCreate="true" />
+  </Target>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Delete Files="App_Offline.htm" />
+  </Target>
+
+</Project>

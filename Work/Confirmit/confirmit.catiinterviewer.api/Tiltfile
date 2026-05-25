@@ -1,0 +1,32 @@
+namespace = os.environ.get('Confirmit__Horizons__Namespace', 'horizons')
+nuGetPackageSourceKey = os.environ.get('Forsta__Build__NuGetPackageSourceKey', 'NuGet02')
+nuGetPackageSourceUrl = os.environ.get('Forsta__Build__NuGetPackageSourceUrl', 'https://co-osl-nuget02.firmglobal.com/nuget/confirmit-nuget')
+nuGetPackageSourceCredentials = os.environ.get('NuGetPackageSourceCredentials_'+nuGetPackageSourceKey, '')
+
+docker_build_args={
+  "NuGetPackageSourceKey": nuGetPackageSourceKey, 
+  "NuGetPackageSourceUrl": nuGetPackageSourceUrl,
+  "NuGetPackageSourceCredentials": nuGetPackageSourceCredentials
+}
+
+docker_build(
+    'confirmithorizonsdev.azurecr.io/confirmit/catiinterviewer-api',
+    '.',
+    # target='app-production', # Remember to comment out live_update when switching to app-production
+    target='app-dev', 
+    live_update=[
+      fall_back_on([
+        'code/src/Confirmit.CatiInterviewer.Api/Confirmit.CatiInterviewer.Api.csproj'
+      ]),
+      sync('code/src','/src/app/Confirmit.CatiInterviewer.Api/code/src')
+    ], 
+    ignore=['code/src/*/bin', 'code/src/*/obj', 'code/src/*/Properties/launchSettings.json', 'code/test'],
+    build_args=docker_build_args
+)
+k8s_yaml(helm('helm/catiinterviewer-api', namespace=namespace, values='tilt-values.yaml'))
+k8s_resource(
+  workload='catiinterviewer-api',
+  objects=['catiinterviewer-api:serviceaccount', 'catiinterviewer-api-ingress:httproute'],
+  labels=["dev-applications"],
+  resource_deps=['horizons-config-install-job']
+)

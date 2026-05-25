@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Authors></Authors>
+    <Company>Confirmit</Company>
+    <Product>Confirmit Horizons</Product>
+    <Description>Description of Confirmit.NetCore.Cati.TestFramework NuGet package</Description>
+    <Copyright>Confirmit</Copyright>
+    <PackageIcon>confirmit.png</PackageIcon>
+    <PackageProjectUrl>https://gitlab.com/pgforsta/forsta/forsta-plus/horizons-nuget/Confirmit.NetCore.Cati.TestFramework</PackageProjectUrl>
+    <PackageTags>Confirmit</PackageTags>
+    <PackageReleaseNotes>
+        This version of the template does not need any version attributes as they are handled outside by the Cake build
+    </PackageReleaseNotes>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <IncludeSymbols>true</IncludeSymbols>
+    <IncludeSource>true</IncludeSource>
+    <LangVersion>default</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="confirmit.png" Pack="true" Visible="false" PackagePath="" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Confirmit.NetCore.Cati.Framework" Version="10.0.0" />
+    <PackageReference Include="Confirmit.NetCore.Cati.Management.Sdk" Version="4.0.0" />
+    <PackageReference Include="Confirmit.NetCore.IntegrationTestFramework" Version="27.1.3" />
+  </ItemGroup>
+</Project>

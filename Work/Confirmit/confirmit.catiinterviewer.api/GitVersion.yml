@@ -1,0 +1,13 @@
+branches:
+  main:
+    regex: ^master$|^main$
+    mode: ContinuousDelivery
+    label: ci
+  feature:
+    mode: ContinuousDelivery
+  pull-request:
+    regex: ^(pull|pull\-requests|pr|merge|merge\-requests)[/-](?<PRNumber>\d+)
+    mode: ContinuousDelivery
+    label: pullrequest{PRNumber}
+ignore:
+  sha: []

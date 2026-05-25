@@ -1,0 +1,22 @@
+{{- if and .Values.global.aso.enabled .Values.aso.enabled }}
+apiVersion: managedidentity.azure.com/v1api20230131
+kind: UserAssignedIdentity
+metadata:
+  name: {{ template "catiinterviewer-api.fullname" . }}
+  labels: {{ include "catiinterviewer-api.labels" . | nindent 4 }}
+  annotations: {{ toYaml .Values.global.aso.annotations | nindent 4 }}
+spec:
+  tags:
+    created_by: azure-service-operator
+  location: {{ .Values.global.aso.config.location }}
+  owner:
+    armId: {{ printf "/subscriptions/%s/resourceGroups/%s-aso" .Values.global.aso.config.subscriptionId .Values.global.aso.config.clusterName }}
+  operatorSpec:
+    configMaps:
+      clientId:
+        name: {{ template "catiinterviewer-api.fullname" . }}-identity-config
+        key: clientId
+      principalId:
+        name: {{ template "catiinterviewer-api.fullname" . }}-identity-config
+        key: principalId
+{{- end }}

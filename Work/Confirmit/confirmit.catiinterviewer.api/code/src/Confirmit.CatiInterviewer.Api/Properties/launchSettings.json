@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "Confirmit.CatiInterviewer.Api": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Confirmit__Trace__Enabled": "false",
+        "OTEL_TRACES_SAMPLER": "parentbased_always_on"
+      },
+      "applicationUrl": "http://localhost:5000",
+      "launchUrl": "http://localhost:5000/swagger"
+    }
+  }
+}

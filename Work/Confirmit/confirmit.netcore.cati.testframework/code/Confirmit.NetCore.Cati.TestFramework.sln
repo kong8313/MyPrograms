@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34511.84
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Confirmit.NetCore.Cati.TestFramework", "src\Confirmit.NetCore.Cati.TestFramework\Confirmit.NetCore.Cati.TestFramework.csproj", "{F68C453F-8A9F-4C3A-BA60-11A7F8F516F9}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Confirmit.NetCore.Cati.TestFramework.xUnitTests", "test\Confirmit.NetCore.Cati.TestFramework.xUnitTests\Confirmit.NetCore.Cati.TestFramework.xUnitTests.csproj", "{F1AAE000-68A9-41E5-9A65-AEDA95D6C25D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{6B683EF1-2FA0-4AD1-85F0-F4DDDFFD3F77}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F68C453F-8A9F-4C3A-BA60-11A7F8F516F9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F68C453F-8A9F-4C3A-BA60-11A7F8F516F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F68C453F-8A9F-4C3A-BA60-11A7F8F516F9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F68C453F-8A9F-4C3A-BA60-11A7F8F516F9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F1AAE000-68A9-41E5-9A65-AEDA95D6C25D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F1AAE000-68A9-41E5-9A65-AEDA95D6C25D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F1AAE000-68A9-41E5-9A65-AEDA95D6C25D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F1AAE000-68A9-41E5-9A65-AEDA95D6C25D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {617DF18C-948B-48E2-8CA0-276B324E830E}
+	EndGlobalSection
+EndGlobal

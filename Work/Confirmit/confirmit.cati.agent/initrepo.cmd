@@ -1,0 +1,1 @@
+dotnet cake --target=InitMicroServiceRepov2 --dockerLogin=false

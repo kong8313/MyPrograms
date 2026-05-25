@@ -1,0 +1,85 @@
+paths:
+  "**/*.csproj":
+    transformers:
+      - name: csproj
+  "code/test/Confirmit.CatiInterviewer.Api.xIntegrationTests/Confirmit.CatiInterviewer.Api.xIntegrationTests.csproj":
+    transformers:
+      - name: replace
+        pattern: '<PackageReference Include="Confirmit.NetCore.IntegrationTestFramework".*'
+        replace: ''
+  "code/Confirmit.CatiInterviewer.Api.sln":
+    transformers:
+      - name: rollback-file
+  "code/src/Confirmit.CatiInterviewer.Api/appsettings.Development.json":
+    transformers:
+      - name: rollback-file
+  "code/src/Confirmit.CatiInterviewer.Api/appsettings.json":
+    transformers:
+      - name: replace
+        pattern: your_scope_here
+        replace: catiinterviewer
+      - name: cmd
+        cmd: >
+          jq -s '.[0] * .[1]' $1 transform/appsettings-overrides.json > temp.json && mv temp.json $1
+  "code/src/Confirmit.CatiInterviewer.Api/web.config":
+    transformers:
+      - name: rollback-file
+  "code/test/Confirmit.CatiInterviewer.Api.xIntegrationTests/Fixtures/FixtureImp.cs":
+    transformers:
+      - name: rollback-file
+  "code/test/Confirmit.CatiInterviewer.Api.xIntegrationTests/ScopeTestsImpl.cs":
+    transformers:
+      - name: replace
+        pattern: YOUR_SCOPE_HERE
+        replace: catiinterviewer
+  "code/test/Confirmit.CatiInterviewer.Api.xUnitTests/UnitTest1.cs":
+    transformers:
+      - name: rollback-file
+  "helm/catiinterviewer-api/values.yaml":
+    transformers:
+      - name: cmd
+        cmd: "yq -i ea '. as $item ireduce ({}; . * $item )' $1 transform/values-overrides.yaml"
+          
+  "OctopusDeploy/Deploy.ps1":
+    transformers:
+      - name: replace
+        pattern: '\. \"\.\\DeployScripts\\IISConfiguration\.ps1\"'
+        replace: ''
+      - name: replace
+        pattern: SetUpEncryptedConfiguration.*
+        replace: 'SetUpEncryptedConfiguration $null "catiinterviewer" "Confirmit.CatiInterviewer.Api"'
+      - name: append
+        after: '	SetUpEncryptedConfiguration $null "catiinterviewer" "Confirmit.CatiInterviewer.Api"'
+        lines: |1
+            #
+            . ".\DeployScripts\CatiInterviewerDeploy.ps1"
+            SetJwtSecret
+            
+            $connectionString = "Server={0};Database=ConfirmitCATIV15;UID={1};PWD={2}" -f $CatiDatabaseServerName, $ConfirmitDatabaseUserSystemAdminName, $ConfirmitDatabaseUserSystemAdminPassword
+            
+            Write-Host "Set interviewer api version in $OctopusActionPackageNuGetPackageVersion"
+            UpdateSystemSettingsValue $connectionString 'Setup.InterviewerAPIVersion' $OctopusActionPackageNuGetPackageVersion
+            
+            # The following commands must be placed last in this script to ensure that the new version 
+            # is used correctly and to prevent any issues with it not functioning properly
+            . ".\DeployScripts\IISConfiguration.ps1"	
+            RestartPool
+  "OctopusDeploy/DeployScripts/Local.Config.ps1":
+    transformers:
+      - name: rollback-block
+        block: [ 
+        '        VirtualDirectories = @(',
+        '        @{',
+        '            Name = "api";',
+        '            Path = (Join-Path $ConfirmitServerLocalPathConfirmitProgram "wwwroot");',
+        '        });'
+        ]
+  "Dockerfile":
+    transformers:
+      - name: append
+        after: 'COPY code/test/Confirmit.CatiInterviewer.Api.xIntegrationTests/Confirmit.CatiInterviewer.Api.xIntegrationTests.csproj ./code/test/Confirmit.CatiInterviewer.Api.xIntegrationTests/'
+        lines: |
+           COPY code/src/Confirmit.CatiInterviewer.WorkflowEngine/Confirmit.CatiInterviewer.WorkflowEngine.csproj ./code/src/Confirmit.CatiInterviewer.WorkflowEngine/
+      - name: append
+        after: 'COPY OctopusDeploy/DeployScripts/Local.Config.ps1 \'
+        lines: '     OctopusDeploy/DeployScripts/CatiInterviewerDeploy.ps1 \'

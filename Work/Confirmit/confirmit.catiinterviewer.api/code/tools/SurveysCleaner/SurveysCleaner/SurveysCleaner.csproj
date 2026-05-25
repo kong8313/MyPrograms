@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Confirmit.NetCore.Client" Version="4.3.0" />
+    <PackageReference Include="Confirmit.NetCore.Identity.Sdk" Version="2.2.0" />
+    <PackageReference Include="Confirmit.NetCore.IntegrationTestFramework" Version="15.5.0" />
+    <PackageReference Include="Confirmit.NetCore.SurveyDesign.Sdk" Version="4.2.0" />
+  </ItemGroup>
+
+</Project>

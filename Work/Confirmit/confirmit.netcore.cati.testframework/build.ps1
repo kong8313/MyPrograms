@@ -1,0 +1,2 @@
+dotnet cake
+exit $LastExitCode

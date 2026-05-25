@@ -1,0 +1,11 @@
+{
+  "vs-kubernetes": {
+    "vs-kubernetes.dotnet-vsdbg-path": "/vsdbg/vsdbg",
+    "vs-kubernetes.dotnet-source-file-map": "/src/app/Confirmit.Cati.Agent"
+  },
+  "cSpell.words": [
+    "Confirmit",
+    "Forsta",
+    "appsettings"
+  ]
+}

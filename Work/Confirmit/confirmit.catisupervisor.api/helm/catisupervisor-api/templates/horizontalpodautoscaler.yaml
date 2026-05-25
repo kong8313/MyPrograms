@@ -1,0 +1,21 @@
+{{- if .Values.autoscaling.enabled -}}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ template "catisupervisor-api.fullname" . }}
+  labels: {{ include "catisupervisor-api.labels" . | nindent 4 }}
+{{- if .Values.annotations }}
+  annotations: {{ toYaml .Values.annotations | nindent 4 }}
+{{- end }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ template "catisupervisor-api.fullname" . }}
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  metrics: {{ .Values.autoscaling.metrics | toYaml | nindent 2 }}
+{{- if .Values.autoscaling.behavior }}
+  behavior: {{ .Values.autoscaling.behavior | toYaml | nindent 4 }}
+{{- end }}
+{{- end }}

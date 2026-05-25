@@ -1,0 +1,15 @@
+metrics:
+  enabled: true
+  queues:
+    regex: ^Confirmit\.Cati\.Agent\..*$
+
+namedRestartRules:
+  - queryName: stale-rabbitmq-queues
+    args:
+      - name: queue
+        value: "^Confirmit\\\\.Cati\\\\.Agent\\\\..*$"
+      - name: timeRange
+        value: 10m
+    threshold: 5
+    comparisonOperator: gt
+    dryRun: true

@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.30503.244
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SurveysCleanerApplication", "SurveysCleanerApplication\SurveysCleanerApplication.csproj", "{6F991F4D-B294-422D-88CF-08D6AE46B36B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SurveysCleaner", "SurveysCleaner\SurveysCleaner.csproj", "{953EE192-E6FC-4059-9EB6-FC37E00895E8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6F991F4D-B294-422D-88CF-08D6AE46B36B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6F991F4D-B294-422D-88CF-08D6AE46B36B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6F991F4D-B294-422D-88CF-08D6AE46B36B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6F991F4D-B294-422D-88CF-08D6AE46B36B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{953EE192-E6FC-4059-9EB6-FC37E00895E8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{953EE192-E6FC-4059-9EB6-FC37E00895E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{953EE192-E6FC-4059-9EB6-FC37E00895E8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{953EE192-E6FC-4059-9EB6-FC37E00895E8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {808A261E-CD90-4135-89BC-A0B0CD274F76}
+	EndGlobalSection
+EndGlobal

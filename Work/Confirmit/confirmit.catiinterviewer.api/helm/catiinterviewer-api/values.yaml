@@ -1,0 +1,356 @@
+# Default values for catiinterviewer-api.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+global:
+  registry: confirmithorizonsdev.azurecr.io
+  httpRouteIngress:
+    enabled: true
+    enableIngressHostnamesFallback: false
+    parentRefs:
+      - name: traefik-gateway
+        namespace: ingress
+        kind: Gateway
+    hostnames: [] # If empty, all hostnames will be accepted by default
+  httpRouteMesh:
+    enabled: true
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts:
+      - rnd.aks.firmglobal.net
+      # Any annotations specified here will be in addition to the application specific annotations
+    annotations: {}
+  pdb:
+    enabled: true
+  metrics:
+    enabled: true
+  alerts:
+    enabled: true
+  trace:
+    enabled: false
+  opentelemetry:
+    config: {}
+  profiling:
+    enabled: false
+    config: {}
+    dotnet: {}
+  topologySpreadConstraints:
+    - topologyKey: kubernetes.io/hostname
+      maxSkew: 1
+      whenUnsatisfiable: ScheduleAnyway
+  podAnnotations:
+    linux: {}
+  arm:
+    enabled: true
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+  aso:
+    enabled: false
+    annotations:
+      argocd.argoproj.io/sync-wave: "-30"
+    config:
+      issuer:
+      location:
+      clusterName: horizons-rnd-aks
+      subscriptionId:
+      azureStorageAccountSuffix: v1
+fullnameOverride: catiinterviewer-api
+# Set this to false if your application do NOT support ARM64 and you have set the Confirmit.EnableMultiArchBuild parameter in TeamCity to false
+arm:
+  enabled: true
+# Global annotations added to all resources
+annotations: {}
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # The name of the service account to use.
+
+  # If not set and create is true, a name is generated using the fullname template
+  name:
+  automountServiceAccountToken: false
+podSecurityContext:
+  runAsNonRoot: true
+appSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsUser: 1654
+  runAsGroup: 1654
+  runAsNonRoot: true
+  capabilities:
+    drop:
+      - ALL
+appImage:
+  repository: confirmit/catiinterviewer-api
+  pullPolicy: IfNotPresent
+  tagOverride:
+enableServiceLinks: false
+service:
+  type: ClusterIP
+  port: &servicePort 80
+ingress:
+  enabled: false
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  ingressClassName:
+  path: /api/catiinterviewer(/|$)(.*)
+  pathType: ImplementationSpecific
+  hosts: []
+  tls: []
+# North-South (external → cluster)
+httpRouteIngress:
+  enabled: false
+  parentRefs: [] # Leave empty to use the gateway defined in global.httpRouteIngress
+  hostnames: [] # Leave empty to use the hostnames defined in global config or in ingress.hosts
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/catiinterviewer
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            add:
+              - name: X-Forwarded-Prefix
+                value: /api/catiinterviewer
+      backendRefs:
+        - name: '{{ template "catiinterviewer-api.fullname" . }}'
+          port: *servicePort
+# East-West (service → service)
+httpRouteMesh:
+  enabled: false
+  rules:
+    - backendRefs:
+        - name: '{{ template "catiinterviewer-api.fullname" . }}'
+          port: *servicePort
+appResources:
+  limits:
+    memory: 2Gi
+  requests:
+    cpu: 165m
+    memory: 600Mi
+# If you use the folder defined in ConfirmitConfiguration.ConfirmData then you need to enable this volume
+localVolumes:
+  confirmData: false
+# Shared volumes defined in ConfirmitConfiguration.SharedData, ConfirmitConfiguration.FtpRootPath
+
+# surveyMedia enables volumes defined in ConfirmitConfiguration.ImageUploadRootFolder, ConfirmitConfiguration.AudioUploadRootFolder and ConfirmitConfiguration.VideoUploadRootFolder
+sharedVolumes:
+  sharedData: false
+  ftp: false
+  surveyMedia: false
+  surveyDeploy: false
+# replicaCount is not used if autoscaling is enabled
+replicaCount: 2
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 20
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          averageUtilization: 90
+          type: Utilization
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          averageUtilization: 90
+          type: Utilization
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 3600
+pdb:
+  # PodDisruptionBudget will only be enabled if global.enabled=true and enabled=true
+  enabled: true
+  minAvailable: 1
+# Verbose - tracing information and debugging minutiae; generally only switched on in unusual situations
+
+# Debug - internal control flow and diagnostic state dumps to facilitate pinpointing of recognised problems
+
+# Information - events of interest or that have relevance to outside observers; the default enabled minimum logging level
+
+# Warning - indicators of possible issues or service/functionality degradation
+
+# Error - indicating a failure within the application or connected system
+
+# Fatal - critical errors causing complete failure of the application
+logLevel: Information
+# Alerts
+
+# severity levels
+
+# * critical : Should be used for alerts which will immediately interrupt a human. They would, for example, trigger a pager notification.
+
+#              Only use critical for alerts that are important enough to wake you up at night
+
+# * warning : Should be used for alerts which will be read by a human, but do not require immediate action.
+
+#             They would, for example, trigger a Slack notification
+
+# category should be used as a identifier for a subsystem or group of applications that belong together
+
+# Add the team label so that you can easily create alertmanager config for your teams services
+alerts: # Alerts will be enabled if there exists any prometheusRules and, local and global alerts are enabled
+  enabled: true
+  # Prometheus alerts
+
+  lokiRules: |-
+    - alert: CatiInterviewerApiErrors
+      labels:
+        severity: warning
+        category: catiinterviewing
+        team: CATI
+      annotations:
+        message: catiinterviewer-api errors
+      expr:
+        sum(count_over_time({namespace="{{ .Release.Namespace }}", service_name="catiinterviewer-api"} |~ `(?i)"Error"` |~ `Exception` != `TelephonyException` | json [1m])) by (cluster, namespace, service_name, container) > 0
+    - alert: CatiInterviewerApiErrorsCritical
+      labels:
+        severity: critical
+        category: catiinterviewing
+        team: CATI
+      annotations:
+        message: Too many catiinterviewer-api errors for the last 5 minutes
+      expr:
+        sum(count_over_time({namespace="{{ .Release.Namespace }}", service_name="catiinterviewer-api"} |~ `(?i)"Error"` |~ `Exception` != `TelephonyException` | json [1m])) by (cluster, namespace, service_name, container) > 10
+      for: 5m
+# Expression is written in PromQL
+
+# prometheusRules: | # Example prometheusRules. Uncomment and change to your needs
+
+#   - alert: TaskSystemQueueTooLong
+
+#     labels:
+
+#       severity: warning
+
+#       category: tasksystem
+
+#       team: PET
+
+#     annotations:
+
+#       message: {{ `"{{$value}} tasks in queue"` }}
+
+#     expr: tasksystem_tasks_in_queue_total{}>100
+
+#     for: 30m
+
+# Loki alerts
+
+# Expression is written in LogQL and must be in the format of either rate() or count_over_time()
+
+# If you use sum in addition to rate you will loose all the labels
+
+# Make sure to use e.g. sum by (cluster, namespace, service_name, node, pod, container, log_logger) to add all lables that you want to the alert
+
+# Note that labels have different names in Prometheus and Loki when setting up AlertmanagerConfig in the horizons-alers Helm chart
+
+# Make sure to include all labels that you want to the alert. At a minimum include severity, service and any labels you need to effectively create a matchers for alerts
+
+# All well known labels will be automatically relabeled to match the Prometheus naming convention so that the AlertmanagerConfig can use a uniform set of names
+
+# lokiRules: | # Example lokiRules. Uncomment and change to your needs
+
+#   - alert: error_rate
+
+#     labels:
+
+#       severity: warning
+
+#       category: tasksystem
+
+#       team: PET
+
+#     annotations:
+
+#       message: Error rate is too high
+
+#     expr:
+
+#       sum(rate({namespace="{{ .Release.Namespace }}", service_name="catiinterviewer-api"}[5m] |= `` | json | level = `ERROR`)) by (cluster, namespace, service_name, node, pod, container, log_logger) > 0.1
+
+#     for: 10m
+
+metrics: # This config is only used for rabbitmq queue metrics
+  queues:
+    interval: 60s
+    params:
+      family:
+        - queue_consumer_count
+        - queue_coarse_metrics
+    # ONLY add queues created by this application AND that you need to monitor
+  enabled: true
+# Example. Uncomment the next lines and add one or more queue names
+
+# regex: ^Confirmit\.SurveyMetrics2\.Api\.SurveyDatabaseChangeTrackingVersionUpdated$
+
+trace: # This config is only used for rabbitmq tracing
+  config:
+    rabbitmqTraceEnabled: false
+opentelemetry:
+  config:
+    OTEL_METRICS_EXPORTER: otlp # Enable metrics by changing value to otlp
+    OTEL_TRACES_SAMPLER: parentbased_always_off # Enable trace for public api's by changing value to parentbased_always_on
+profiling:
+  enabled: false
+  config: {}
+# env should only be used for ad-hoc environment variables
+env: []
+# - name: Confirmit__SomeEnvVariableName
+
+#   value: "1"
+config: []
+# - name: Confirmit__SomeConfigVariableName
+
+#   value: "myvalue"
+secrets: []
+# - name: Confirmit__SomeSecretVariableName
+
+#   value: "mypwd"
+extraConfigMapRefs: [] # Array of configmap names
+extraSecretRefs: [] # Array of secret names
+# If specified podAnnotationsOverride will be used in place of global.podAnnotations
+podAnnotationsOverride: {}
+nodeSelector:
+  kubernetes.io/os: linux
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+probes:
+  livenessProbe:
+    httpGet:
+      path: /healthz/live
+      port: http-app
+    initialDelaySeconds: 10
+    timeoutSeconds: 60
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /healthz/ready
+      port: http-app
+    initialDelaySeconds: 5
+    timeoutSeconds: 60
+    periodSeconds: 10
+# See https://pressganey.atlassian.net/wiki/x/YYA_tQ for more information
+namedRestartRules: []
+# See https://pressganey.atlassian.net/wiki/x/YYA_tQ for more information
+metricRestartRules: []
+aso:
+  enabled: false
+  configMapRefs: []
+  roleAssignments: []
+  # - name: data-reader
+#   scope:
+
+#     storageAccount: ducklake
+
+#   role: Storage Blob Data Reader

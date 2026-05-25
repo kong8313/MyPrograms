@@ -1,0 +1,5 @@
+paths:
+  "helm/cati-agent/values.yaml":
+    transformers:
+      - name: cmd
+        cmd: "yq -i ea '... comments=\"\" | . as $item ireduce ({}; . * $item )' $1 transform/values-overrides.yaml"

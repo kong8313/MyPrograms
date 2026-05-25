@@ -1,0 +1,18 @@
+{{- if and .Values.global.alerts.enabled .Values.alerts.enabled .Values.alerts.lokiRules }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ template "catisupervisor-api.fullname" . }}-lokirules
+  labels: {{ include "catisupervisor-api.labels" . | nindent 4 }}
+    loki_rule: ''
+  annotations:
+    k8s-sidecar-target-directory: /rules/fake
+{{- if .Values.annotations }}
+{{ toYaml .Values.annotations | indent 4 }}
+{{- end }}
+data:
+  rules.yaml: |
+    groups:
+      - name: {{ include "catisupervisor-api.fullname" . }}
+        rules: {{ tpl .Values.alerts.lokiRules . | nindent 10 }}
+{{- end }}

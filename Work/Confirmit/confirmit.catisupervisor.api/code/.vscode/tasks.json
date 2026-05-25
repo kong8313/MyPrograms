@@ -1,0 +1,63 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/src/Confirmit.CatiSupervisor.Api/Confirmit.CatiSupervisor.Api.csproj",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "watch",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "watch",
+                "run",
+                "--project",
+                "${workspaceFolder}/src/Confirmit.CatiSupervisor.Api/Confirmit.CatiSupervisor.Api.csproj"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "unit-tests",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "test",
+                "--no-restore",
+                "--no-build",
+                "--verbosity",
+                "normal",
+                "--logger",
+                "console;verbosity=normal",
+                "${workspaceFolder}/test/Confirmit.CatiSupervisor.Api.xUnitTests/Confirmit.CatiSupervisor.Api.xUnitTests.csproj"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "integration-tests",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "test",
+                "--no-restore",
+                "--no-build",
+                "--verbosity",
+                "normal",
+                "--logger",
+                "console;verbosity=normal",
+                "--environment",
+                "Confirmit__Deployment__Hostname=localhost:5000",
+                "${workspaceFolder}/test/Confirmit.CatiSupervisor.Api.xIntegrationTests/Confirmit.CatiSupervisor.Api.xIntegrationTests.csproj"
+            ],
+            "problemMatcher": "$msCompile"
+        }
+    ]
+}

@@ -1,0 +1,19 @@
+{
+  "providerId": "Microsoft.Tools.ServiceModel.Svcutil",
+  "version": "2.1.0",
+  "ExtendedData": {
+    "inputs": [
+      "http://localhost/Rel/SupervisorMultimodeInstance1"
+    ],
+    "collectionTypes": [
+      "System.Array",
+      "System.Collections.Generic.Dictionary`2"
+    ],
+    "namespaceMappings": [
+      "*, SupervisorServiceTestFramework"
+    ],
+    "outputFile": "Reference",
+    "targetFramework": "net9.0",
+    "typeReuseMode": "All"
+  }
+}

@@ -1,0 +1,33 @@
+global:
+  registry: confirmithorizonsdev.azurecr.io
+  metrics:
+    enabled: false
+  pdb:
+    enabled: false
+  httpRouteIngress:
+    enabled: true
+  httpRouteMesh:
+    enabled: false
+  ingress:
+    enabled: true
+
+replicaCount: 1
+
+autoscaling:
+  enabled: false
+
+ingress:
+  enabled: true
+httpRouteIngress:
+  enabled: true
+
+appSecurityContext:
+  runAsUser: 0
+  runAsGroup: 0
+  allowPrivilegeEscalation: true
+  readOnlyRootFilesystem: false
+  runAsNonRoot: false
+  capabilities:
+    drop: []
+
+probes: []

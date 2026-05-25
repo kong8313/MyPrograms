@@ -1,0 +1,14 @@
+{{- if and .Values.global.alerts.enabled .Values.alerts.enabled .Values.alerts.prometheusRules }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ template "cati-agent.fullname" . }}
+  labels: {{ include "cati-agent.labels" . | nindent 4 }}
+{{- if .Values.annotations }}
+  annotations: {{ toYaml .Values.annotations | nindent 4 }}
+{{- end }}
+spec:
+  groups:
+  - name: {{ template "cati-agent.fullname" . }}
+    rules: {{ tpl .Values.alerts.prometheusRules . | nindent 6 }}
+{{- end }}

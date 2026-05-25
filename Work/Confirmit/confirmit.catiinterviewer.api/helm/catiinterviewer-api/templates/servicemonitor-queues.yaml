@@ -1,0 +1,28 @@
+{{- if and .Values.global.metrics.enabled .Values.metrics.queues.regex }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ template "catiinterviewer-api.fullname" . }}-queues
+  labels: {{ include "catiinterviewer-api.labels" . | nindent 4 }}
+{{- if .Values.annotations }}
+  annotations: {{ toYaml .Values.annotations | nindent 4 }}
+{{- end }}
+spec:
+  namespaceSelector:
+    matchNames:
+    - {{ .Release.Namespace }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: horizons
+      app.kubernetes.io/name: rabbitmq
+  endpoints:
+  - port: metrics
+    path: /metrics/detailed
+    interval: {{ .Values.metrics.queues.interval }}
+    params: {{- toYaml .Values.metrics.queues.params | nindent 6 }}
+    metricRelabelings:
+    - action: keep
+      sourceLabels:
+      - queue
+      regex: {{ .Values.metrics.queues.regex }}
+{{- end }}

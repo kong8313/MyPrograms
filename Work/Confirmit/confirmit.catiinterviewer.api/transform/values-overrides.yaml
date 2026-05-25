@@ -1,0 +1,63 @@
+opentelemetry:
+  config:
+    OTEL_METRICS_EXPORTER: otlp
+
+metrics:
+  enabled: true
+
+appResources:
+  requests:
+    cpu: 165m
+    memory: 600Mi
+  limits:
+    memory: 2Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 20
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          averageUtilization: 90
+          type: Utilization
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          averageUtilization: 90
+          type: Utilization
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 3600
+      
+probes:
+  livenessProbe:
+    timeoutSeconds: 60
+  readinessProbe:
+    timeoutSeconds: 60
+
+alerts:
+  enabled: true
+  lokiRules: |-
+    - alert: CatiInterviewerApiErrors
+      labels:
+        severity: warning
+        category: catiinterviewing
+        team: CATI
+      annotations:
+        message: catiinterviewer-api errors
+      expr:
+        sum(count_over_time({namespace="{{ .Release.Namespace }}", service_name="catiinterviewer-api"} |~ `(?i)"Error"` |~ `Exception` != `TelephonyException` | json [1m])) by (cluster, namespace, service_name, container) > 0
+    - alert: CatiInterviewerApiErrorsCritical
+      labels:
+        severity: critical
+        category: catiinterviewing
+        team: CATI
+      annotations:
+        message: Too many catiinterviewer-api errors for the last 5 minutes
+      expr:
+        sum(count_over_time({namespace="{{ .Release.Namespace }}", service_name="catiinterviewer-api"} |~ `(?i)"Error"` |~ `Exception` != `TelephonyException` | json [1m])) by (cluster, namespace, service_name, container) > 10
+      for: 5m

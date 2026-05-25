@@ -1,0 +1,13 @@
+{{- if and .Values.global.kedav2.enabled .Values.kedav2.enabled .Values.kedav2.scaledObjectSpec.triggers -}}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ template "cati-agent.fullname" . }}
+  labels: {{ include "cati-agent.labels" . | nindent 4 }}
+{{- if or .Values.annotations .Values.kedav2.annotations }}
+  annotations:
+{{ toYaml .Values.annotations | indent 4 }}
+{{ toYaml .Values.kedav2.annotations | indent 4 }}
+{{- end }}
+spec: {{ tpl (toYaml .Values.kedav2.scaledObjectSpec) . | nindent 2 }}
+{{- end -}}

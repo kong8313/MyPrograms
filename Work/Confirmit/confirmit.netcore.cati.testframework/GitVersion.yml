@@ -1,0 +1,6 @@
+mode: ContinuousDeployment
+branches:
+  pull-request:
+    regex: ^(pull|pull\-requests|pr|merge|merge\-requests)[/-]
+ignore:
+  sha: []

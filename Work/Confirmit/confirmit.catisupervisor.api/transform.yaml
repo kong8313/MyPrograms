@@ -1,0 +1,130 @@
+paths:
+  "**/*.csproj":
+    transformers:
+      - name: csproj
+  "code/src/Confirmit.CatiSupervisor.Api/Confirmit.CatiSupervisor.Api.csproj":
+    transformers:
+      - name: replace
+        pattern: ^\s*<PackageReference Include="Microsoft\.OpenApi.*$
+        replace: ""
+      - name: replace
+        pattern: ^\s*<PackageReference Include="Swashbuckle.AspNetCore.*$
+        replace: ""
+  "code/test/Confirmit.CatiSupervisor.Api.xIntegrationTests/Confirmit.CatiSupervisor.Api.xIntegrationTests.csproj":
+    transformers:
+      - name: replace
+        pattern: <PackageReference Include="Confirmit\.NetCore\.IntegrationTestFramework".*
+        replace: ''
+  "code/src/Confirmit.CatiSupervisor.Api/appsettings.json":
+    transformers:
+      - name: rollback-block
+        block: [ 
+          '    "ServiceVersion": "#{Octopus.Action.Package.NuGetPackageVersion}",'
+        ]
+      - name: replace
+        pattern: your_scope_here
+        replace: catisupervisor
+  "code/src/Confirmit.CatiSupervisor.Api/appsettings.Development.json":
+    transformers:
+      - name: rollback-file
+  "build.cake":
+    transformers:
+      - name: rollback-block
+        block: [ 
+          '// Add dependent tasks that will run after the application is deployed with Octopus',
+          '// When the RunTestsUsingOctopusPackage task and dependencies has completed the application version will be rolled back in Octopus',
+          '// Enable RunIntegrationTestContainerTargetOctopusPackage task to run all integration tests that is run using the Kubernetes deployed app also using the Octopus deployed app',
+          'Task("RunTestsUsingOctopusPackage");',
+          '    // .IsDependentOn("RunIntegrationTestContainerTargetOctopusPackage");' 
+        ]
+  "OctopusDeploy/Deploy.ps1":
+    transformers:
+      - name: replace
+        pattern: '\. \"\.\\DeployScripts\\IISConfiguration\.ps1\"'
+        replace: ''
+      - name: replace
+        pattern: SetUpEncryptedConfiguration.*
+        replace: SetUpEncryptedConfiguration $null "catisupervisor" "Confirmit.CatiSupervisor.Api"
+      - name: rollback-block
+        block: [
+        '    . ".\DeployScripts\CatiSupervisorDeploy.ps1"',
+        '    ',        
+        '    # The following commands must be placed last in this script to ensure that the new version ',
+        '    # is used correctly and to prevent any issues with it not functioning properly',
+        '    . ".\DeployScripts\IISConfiguration.ps1"',
+        '	RestartPool'
+        ]
+  "code/src/Confirmit.CatiSupervisor.Api/readme.md":
+    transformers:
+      - name: rollback-block
+        block: [ 
+          '## How to update Entity Framework database models',
+          '',
+          'Run ```code\src\Confirmit.CatiSupervisor.Api\UpdateDatabaseModel.cmd``` script',
+          ''
+        ]
+  "code/test/Confirmit.CatiSupervisor.Api.xIntegrationTests/ScopeTestsImpl.cs":
+    transformers:
+      - name: replace
+        pattern: YOUR_SCOPE_HERE
+        replace: catisupervisor
+  "helm/catisupervisor-api/values.yaml":
+    transformers:
+      - name: replace
+        pattern: "memory: 100Mi"
+        replace: "memory: 350Mi"
+      - name: replace
+        pattern: "averageUtilization: 100"
+        replace: "averageUtilization: 90"
+      - name: cmd
+        mode: script
+        cmd: >
+          yq e -i '.metrics.enabled = true'
+          $1
+  "code/src/Confirmit.CatiSupervisor.Api/web.config":
+    transformers:
+      - name: rollback-file
+  "code/test/**/UnitTest1.cs":
+    transformers:
+      - name: rollback-file
+  "code/test/Confirmit.CatiSupervisor.Api.xIntegrationTests/Fixtures/FixtureImp.cs":
+    transformers:
+      - name: rollback-file
+  "code/test/Confirmit.CatiSupervisor.Api.xIntegrationTests/ScopeTests.cs":
+    transformers:
+      - name: rollback-block
+        block: [ 
+          'using Confirmit.CatiSupervisor.Api.xIntegrationTests.Fixtures.Common;'
+        ]
+  "code/test/Confirmit.CatiSupervisor.Api.xIntegrationTests/SwaggerTests.cs":
+    transformers:
+      - name: rollback-block
+        block: [ 
+          'using Confirmit.CatiSupervisor.Api.xIntegrationTests.Fixtures.Common;'
+        ]
+  "code/test/Confirmit.CatiSupervisor.Api.xIntegrationTests/HealthzTests.cs":
+    transformers:
+      - name: rollback-block
+        block: [ 
+          'using Confirmit.CatiSupervisor.Api.xIntegrationTests.Fixtures.Common;'
+        ]
+  "OctopusDeploy/DeployScripts/Local.Config.ps1":
+    transformers:
+      - name: replace
+        pattern: SetUpEncryptedConfiguration.*
+        replace: SetUpEncryptedConfiguration $null "catisupervisor" "Confirmit.CatiSupervisor.Api"
+      - name: rollback-block
+        block: [ 
+        '        VirtualDirectories = @(',
+        '        @{',
+        '            Name = "api";',
+        '            Path = (Join-Path $ConfirmitServerLocalPathConfirmitProgram "wwwroot");',
+        '        });'
+        ]
+  "Dockerfile":
+    transformers:
+      - name: rollback-block
+        block: [ 
+        '     OctopusDeploy/DeployScripts/CatiSupervisorDeploy.ps1 \'
+        ]
+

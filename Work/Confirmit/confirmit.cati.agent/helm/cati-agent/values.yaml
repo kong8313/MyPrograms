@@ -1,0 +1,130 @@
+global:
+  registry: confirmithorizonsdev.azurecr.io
+  metrics:
+    enabled: true
+  alerts:
+    enabled: true
+  profiling:
+    enabled: false
+    config: {}
+    dotnet: {}
+  kedav2:
+    enabled: true
+  topologySpreadConstraints:
+    - topologyKey: kubernetes.io/hostname
+      maxSkew: 1
+      whenUnsatisfiable: ScheduleAnyway
+  podAnnotations:
+    linux: {}
+  arm:
+    enabled: true
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+fullnameOverride: cati-agent
+arm:
+  enabled: true
+annotations: {}
+serviceAccount:
+  create: true
+  name:
+podSecurityContext:
+  runAsNonRoot: true
+appSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsUser: 1654
+  runAsGroup: 1654
+  runAsNonRoot: true
+  capabilities:
+    drop:
+      - ALL
+appImage:
+  repository: confirmit/cati-agent
+  pullPolicy: IfNotPresent
+  tagOverride:
+enableServiceLinks: false
+logLevel: Information
+metrics:
+  enabled: true
+  port: 9866
+  podMonitor:
+    enabled: true
+    interval: 30s
+  queues:
+    interval: 60s
+    params:
+      family:
+        - queue_consumer_count
+        - queue_coarse_metrics
+    regex: ^Confirmit\.Cati\.Agent\..*$
+alerts:
+  enabled: true
+profiling:
+  enabled: false
+  config: {}
+env: []
+config: []
+secrets: []
+extraConfigMapRefs: []
+extraSecretRefs: []
+podAnnotationsOverride: {}
+deployment:
+  annotations: {}
+resources:
+  limits:
+    memory: 800Mi
+  requests:
+    cpu: 50m
+    memory: 100Mi
+localVolumes:
+  confirmData: false
+sharedVolumes:
+  sharedData: false
+  ftp: false
+  surveyMedia: false
+replicaCount: 1
+terminationGracePeriodSeconds: 60
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          averageUtilization: 100
+          type: Utilization
+  behavior: {}
+kedav2:
+  enabled: false
+  annotations: {}
+  scaledObjectSpec:
+    scaleTargetRef:
+      name: '{{ template "cati-agent.fullname" . }}'
+      envSourceContainerName: '{{ .Chart.Name }}'
+    cooldownPeriod: 300
+    initialCooldownPeriod: 0
+    minReplicaCount: 1
+    maxReplicaCount: 10
+    fallback:
+      failureThreshold: 3
+      replicas: 1
+    triggers: []
+nodeSelector:
+  kubernetes.io/os: linux
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+namedRestartRules:
+  - queryName: stale-rabbitmq-queues
+    args:
+      - name: queue
+        value: "^Confirmit\\\\.Cati\\\\.Agent\\\\..*$"
+      - name: timeRange
+        value: 10m
+    threshold: 5
+    comparisonOperator: gt
+    dryRun: true
+metricRestartRules: []

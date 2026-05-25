@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Authors></Authors>
+    <Company>Confirmit</Company>
+    <Product>Confirmit Horizons</Product>
+    <Description>Description of Confirmit.NetCore.Cati.Framework NuGet package</Description>
+    <Copyright>Confirmit</Copyright>
+    <PackageIcon>confirmit.png</PackageIcon>
+    <PackageProjectUrl>https://gitlab.com/pgforsta/forsta/forsta-plus/horizons-nuget/Confirmit.NetCore.Cati.Framework</PackageProjectUrl>
+    <PackageTags>Confirmit</PackageTags>
+    <PackageReleaseNotes>
+        This version of the template does not need any version attributes as they are handled outside by the Cake build
+    </PackageReleaseNotes>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <IncludeSymbols>true</IncludeSymbols>
+    <IncludeSource>true</IncludeSource>
+    <LangVersion>default</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="confirmit.png" Pack="true" Visible="false" PackagePath="" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="confirmit.common" Version="8.1.0" />
+    <PackageReference Include="Confirmit.Databases" Version="19.7.1" />
+    <PackageReference Include="Confirmit.RabbitMQ.Client" Version="5.33.2" />
+    <PackageReference Include="Dapper" Version="2.1.66" />
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+  </ItemGroup>
+</Project>
